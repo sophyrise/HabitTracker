@@ -66,7 +66,8 @@ class LogSqliteRepository:
             )
 
     def delete(self, item_id: str) -> None:
-        with sqlite3.connect(self.dsn) as connection:
+        connection = sqlite3.connect(self.dsn)
+        try:
             cursor = connection.cursor()
             cursor.execute(
                 "DELETE FROM logs WHERE id = ?",
@@ -74,6 +75,9 @@ class LogSqliteRepository:
             )
             if cursor.rowcount == 0:
                 raise DoesNotExistError(item_id)
+            connection.commit()
+        finally:
+            connection.close()
 
     def update(self, item: Log) -> None:
         with sqlite3.connect(self.dsn) as connection:

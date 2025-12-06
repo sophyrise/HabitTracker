@@ -1,7 +1,7 @@
 from uuid import uuid4
 
-from fastapi import APIRouter
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter, status
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 
 from habits.core.habits import Habit, HabitType
@@ -95,7 +95,13 @@ def get_habit(habit_id: str, repository: HabitRepositoryDependency):
         return HabitItem.from_habit(habit)
     except DoesNotExistError:
         return JSONResponse(
-            {"detail": f"Habit with id {habit_id} not found"}, status_code=404
+            {"detail": f"Habit with id {habit_id} not found"}, 
+            status_code=status.HTTP_404_NOT_FOUND
+        )
+    except Exception as e:
+        return JSONResponse(
+            {"detail": f"Error reading habit: {str(e)}"}, 
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
         )
 
 
@@ -134,14 +140,20 @@ def update_habit(
         )
 
 
-@habit_api.delete("/{habit_id}", status_code=204)
+@habit_api.delete("/{habit_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_habit(habit_id: str, repository: HabitRepositoryDependency):
     try:
         repository.delete(habit_id)
-        return None
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
     except DoesNotExistError:
         return JSONResponse(
-            {"detail": f"Habit with id {habit_id} not found"}, status_code=404
+            {"detail": f"Habit with id {habit_id} not found"}, 
+            status_code=status.HTTP_404_NOT_FOUND
+        )
+    except Exception as e:
+        return JSONResponse(
+            {"detail": f"Error deleting habit: {str(e)}"}, 
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
         )
 
 

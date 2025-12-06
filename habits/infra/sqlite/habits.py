@@ -75,7 +75,8 @@ class HabitSqliteRepository:
             )
 
     def delete(self, item_id: str) -> None:
-        with sqlite3.connect(self.dsn) as connection:
+        connection = sqlite3.connect(self.dsn)
+        try:
             cursor = connection.cursor()
             cursor.execute(
                 "DELETE FROM habits WHERE id = ?",
@@ -83,6 +84,15 @@ class HabitSqliteRepository:
             )
             if cursor.rowcount == 0:
                 raise DoesNotExistError(item_id)
+            connection.commit()
+        except DoesNotExistError:
+            connection.rollback()
+            raise
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
 
     def update(self, item: Habit) -> None:
         with sqlite3.connect(self.dsn) as connection:

@@ -1,4 +1,4 @@
-from typing import Annotated, cast
+from typing import Annotated, Protocol, cast
 
 from fastapi import Depends
 from fastapi.requests import Request
@@ -6,7 +6,6 @@ from fastapi.requests import Request
 from habits.core.habits import Habit
 from habits.core.logs import Log
 from habits.core.repository import Repository
-from habits.infra.in_memory.storage import InMemory
 
 
 def _habits(request: Request) -> Repository[Habit]:
@@ -23,9 +22,23 @@ def _logs(request: Request) -> Repository[Log]:
 LogRepositoryDependency = Annotated[Repository[Log], Depends(_logs)]
 
 
-def _storage(request: Request) -> InMemory:
-    return cast(InMemory, request.app.state.storage)
+class StorageProtocol(Protocol):
+    def habits(self) -> Repository[Habit]:
+        ...
+
+    def logs(self) -> Repository[Log]:
+        ...
+
+    def logs_for(self, habit_id: str):
+        ...
+
+    def subhabits_for(self, parent_id: str):
+        ...
 
 
-StorageDependency = Annotated[InMemory, Depends(_storage)]
+def _storage(request: Request) -> StorageProtocol:
+    return cast(StorageProtocol, request.app.state.storage)
+
+
+StorageDependency = Annotated[StorageProtocol, Depends(_storage)]
 
