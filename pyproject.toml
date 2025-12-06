@@ -1,0 +1,27 @@
+[project]
+name = "habit-tracker"
+version = "0.1.0"
+description = "Smart Habit Tracker API"
+authors = [
+    {name = "HabitTracker Team", email = "team@habittracker.com"}
+]
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "ruff (>=0.14.0,<0.15.0)",
+    "mypy (>=1.18.2,<2.0.0)",
+    "pytest (>=8.4.2,<9.0.0)",
+    "requests (>=2.32.5,<3.0.0)",
+    "httpx (>=0.28.1,<0.29.0)",
+    "fastapi (>=0.119.1,<0.120.0)",
+    "uvicorn (>=0.38.0,<0.39.0)",
+    "pytest-cov (>=7.0.0,<8.0.0)"
+]
+
+[tool.mypy]
+explicit_package_bases = true
+python_version = "3.13"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+
